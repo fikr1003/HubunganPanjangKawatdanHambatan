@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Tabel ke Grafik</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      max-width: 600px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 6px;
+      text-align: center;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    button {
+      margin-top: 10px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    canvas {
+      max-width: 700px;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Hubungan Panjang Kawat dan Hambatan</h2>
+
+<table id="dataTable">
+  <thead>
+    <tr>
+      <!-- ================= CATATAN =================
+           UBAH NAMA HEADER TABEL DI SINI
+           contoh: "Waktu (s)", "Kecepatan (m/s)"
+      ============================================= -->
+      <th id="xHeader">Panjang Kawat</th>
+      <th id="yHeader">Hambatan</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><input type="number" value=""></td>
+      <td><input type="number" value=""></td>
+    </tr>
+    <tr>
+      <td><input type="number" value=""></td>
+      <td><input type="number" value=""></td>
+    </tr>
+  </tbody>
+</table>
+
+<button onclick="addRow()">➕ Tambah Baris</button>
+
+<canvas id="myChart"></canvas>
+
+<script>
+/* ================= CATATAN =================
+   UBAH LABEL GRAFIK DI SINI
+   Header tabel & grafik akan mengikuti ini
+============================================= */
+const yLabel = "Panjang Kawat";
+const xLabel = "Hambatan";
+
+// set header tabel
+document.getElementById("yHeader").innerText = yLabel;
+document.getElementById("xHeader").innerText = xLabel;
+
+let chart;
+
+function getTableData() {
+  const rows = document.querySelectorAll("#dataTable tbody tr");
+  let x = [], y = [];
+
+  rows.forEach(row => {
+    const cells = row.querySelectorAll("input");
+    if (cells[0].value !== "" && cells[1].value !== "") {
+      x.push(Number(cells[0].value));
+      y.push(Number(cells[1].value));
+    }
+  });
+
+  return { x, y };
+}
+
+function updateChart() {
+  const data = getTableData();
+  const ctx = document.getElementById("myChart").getContext("2d");
+
+  const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+  gradient.addColorStop(0, "rgba(54, 162, 235, 0.5)");
+  gradient.addColorStop(1, "rgba(54, 162, 235, 0)");
+
+  if (chart) chart.destroy();
+
+  chart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: data.x,
+      datasets: [{
+        label: xLabel + " terhadap " + yLabel,
+        data: data.y,
+        fill: true,
+        backgroundColor: gradient,
+        borderWidth: 2,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: { title: { display: true, text: xLabel } },
+        y: { title: { display: true, text: yLabel } }
+      }
+    }
+  });
+}
+
+function addRow() {
+  const tbody = document.querySelector("#dataTable tbody");
+  const row = document.createElement("tr");
+
+  row.innerHTML = `
+    <td><input type="number"></td>
+    <td><input type="number"></td>
+  `;
+  tbody.appendChild(row);
+
+  row.querySelectorAll("input").forEach(input =>
+    input.addEventListener("input", updateChart)
+  );
+}
+
+document.querySelectorAll("input").forEach(input =>
+  input.addEventListener("input", updateChart)
+);
+
+updateChart();
+</script>
+
+</body>
+</html>
